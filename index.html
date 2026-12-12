@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Grimoria — Le Donjon des Mots Perdus</title>
+<meta name="claude:search" content="Grimoria est un jeu éducatif de type dungeon crawler en français pour enfants de 7 à 9 ans : on explore un donjon salle par salle en résolvant des énigmes de grammaire sur le nom commun, le nom propre, le passé, le présent et le futur. Un bébé dragon compagnon explique les règles et donne des indices, la difficulté s'adapte aux erreurs, et un duel de rapidité contre un mage clôt l'aventure. Style heroic fantasy kawaii pastel, sprites chibi dessinés en SVG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cherry+Bomb+One&family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <section id="scr-title" class="scr on"></section>
+  <section id="scr-create" class="scr"></section>
+  <section id="scr-story" class="scr"></section>
+
+  <section id="scr-game" class="scr">
+    <header id="hud">
+      <div class="hleft">
+        <div id="hudFloor">Étage 1</div>
+        <div class="seal"><span id="hudRoom">Salle 1</span><div class="sealbar" title="Le Sceau se remplit quand tu maîtrises les notions de l'étage"><i id="sealFill"></i></div></div>
+      </div>
+      <div class="hstats">
+        <div class="stat" title="Gemmes"><svg viewBox="0 0 100 100"><path d="M50 14 L78 38 L50 88 L22 38Z" fill="#7fe0c3" stroke="#3aa58a" stroke-width="5"/></svg><b id="hudGems">0</b></div>
+        <div class="stat" title="Niveau"><span class="lv">Niv.</span><b id="hudLvl">1</b><div class="xpbar"><i id="xpFill"></i></div></div>
+        <div class="stat" id="hudStreakBox" title="Série de salles parfaites"><svg viewBox="0 0 100 100"><path d="M50 8 Q80 40 74 62 Q68 88 50 88 Q28 88 26 64 Q24 46 40 32 Q40 50 50 52 Q42 30 50 8Z" fill="#ff8a3d"/></svg><b id="hudStreak">0</b></div>
+      </div>
+      <div class="hbtns">
+        <button id="btnHelp" class="hb help" aria-label="Aide de Plume"></button>
+        <button id="btnBook" class="hb" aria-label="Grimoire"><svg viewBox="0 0 100 100"><path d="M14 26 Q32 18 50 28 Q68 18 86 26 L86 78 Q68 70 50 80 Q32 70 14 78Z" fill="#fff4dc" stroke="#c99a5b" stroke-width="5"/><path d="M50 28 V80" stroke="#c99a5b" stroke-width="5"/></svg></button>
+        <button id="btnSfx" class="hb" aria-label="Sons"><svg viewBox="0 0 100 100"><path d="M38 70 V24 L76 16 V62" stroke="currentColor" stroke-width="8" fill="none"/><circle cx="30" cy="72" r="11" fill="currentColor"/><circle cx="68" cy="64" r="11" fill="currentColor"/></svg></button>
+        <button id="btnVoice" class="hb" aria-label="Voix"><svg viewBox="0 0 100 100"><path d="M18 40 H34 L54 22 V78 L34 60 H18Z" fill="currentColor"/><path d="M64 34 Q74 50 64 66 M72 26 Q88 50 72 74" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/></svg></button>
+        <button id="btnMenu" class="hb" aria-label="Menu"><svg viewBox="0 0 100 100"><path d="M20 30 H80 M20 50 H80 M20 70 H80" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg></button>
+      </div>
+    </header>
+    <div id="prompt"><span id="promptText"></span><button id="readBtn" aria-label="Lire la consigne à voix haute"><svg viewBox="0 0 100 100"><path d="M18 40 H34 L54 22 V78 L34 60 H18Z" fill="currentColor"/><path d="M64 34 Q74 50 64 66" stroke="currentColor" stroke-width="7" fill="none" stroke-linecap="round"/></svg></button></div>
+    <div id="stage"><div id="room"></div></div>
+    <div id="near"></div>
+  </section>
+
+  <section id="scr-camp" class="scr"></section>
+  <section id="scr-boss" class="scr"></section>
+  <section id="scr-end" class="scr"></section>
+
+  <div id="dialog" hidden>
+    <div class="dlgin">
+      <div id="dlgPortrait"></div>
+      <div class="dlgbody"><div id="dlgName"></div><div id="dlgText"></div><button id="dlgNext" class="big primary">Suite</button></div>
+    </div>
+  </div>
+  <div id="bubble" hidden><div id="bubPortrait"></div><div id="bubText"></div></div>
+  <div id="modal" hidden><div id="mbox" class="mbox"></div></div>
+  <div id="toasts"></div>
+</div>
+<script src="js/art.js"></script>
+<script src="js/content.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+<script src="js/boss.js"></script>
+</body>
+</html>
