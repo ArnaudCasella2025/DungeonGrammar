@@ -11,16 +11,25 @@
 
   /* ================= Sauvegarde ================= */
   const KEY = 'grimoria_save_v1';
-  const ALL_SKILLS = ['nom_def', 'nom_type', 'majuscule', 'nom_phrase', 'temps_def', 'temps_mots', 'temps_phrase', 'temps_verbe'];
+  const ALL_SKILLS = ['nom_def', 'nom_type', 'majuscule', 'nom_phrase', 'temps_def', 'temps_mots', 'temps_phrase', 'temps_verbe', 'sujet', 'verbe', 'infinitif'];
+  const LAST = 4; // dernier étage avant Zarbor
   function fresh() {
     const m = {}, st = {};
     ALL_SKILLS.forEach((s) => { m[s] = 0.25; st[s] = { ok: 0, ko: 0, rooms: 0 }; });
-    return { v: 1, started: false, name: '', avatar: 'knightF', gender: 'f', gems: 0, xp: 0, level: 1, mastery: m, stats: st,
+    return { v: 2, started: false, name: '', avatar: 'knightF', gender: 'f', gems: 0, xp: 0, level: 1, mastery: m, stats: st,
       mistakes: [], seen: [], cards: [], hist: [], remed: null, floor: 1, roomInFloor: 0, totalRooms: 0, stars: 0,
       streak: 0, bestStreak: 0, owned: [], hat: null, acc: null, bossWon: false, arenaBest: 0, time: 0, sfx: true, voice: true, introDone: {} };
   }
   let SV = fresh();
   try { const raw = localStorage.getItem(KEY); if (raw) SV = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
+  if ((SV.v || 1) < 2) { // ajout de la Forge des Verbes (étage 3) : l'ancien étage 3 devient le 4
+    if (SV.floor >= 3) {
+      if (SV.bossWon) SV.floor = 5;
+      else { SV.floor = 3; SV.roomInFloor = 0; SV.remed = null; } // passer d'abord par la nouvelle Forge des Verbes
+      if (SV.introDone) { if (SV.introDone.f3) SV.introDone.f4 = true; delete SV.introDone.f3; }
+    }
+    SV.v = 2;
+  }
   ALL_SKILLS.forEach((s) => { if (SV.mastery[s] == null) SV.mastery[s] = 0.25; if (!SV.stats[s]) SV.stats[s] = { ok: 0, ko: 0, rooms: 0 }; });
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
   AUDIO.sfx = SV.sfx; AUDIO.voice = SV.voice;
@@ -29,7 +38,8 @@
   const FLOORS = {
     1: { skills: ['nom_def', 'nom_type', 'majuscule', 'nom_phrase'], min: 5, max: 10, need: 0.6, minTier: 1 },
     2: { skills: ['temps_def', 'temps_mots', 'temps_phrase'], min: 5, max: 9, need: 0.6, minTier: 1 },
-    3: { skills: ALL_SKILLS, min: 4, max: 10, need: 0.7, minTier: 2 },
+    3: { skills: ['sujet', 'verbe', 'infinitif'], min: 5, max: 9, need: 0.6, minTier: 1 },
+    4: { skills: ALL_SKILLS, min: 5, max: 12, need: 0.7, minTier: 2 },
   };
 
   /* ================= Écrans & overlays ================= */
@@ -534,7 +544,7 @@
   }
 
   function nextRoom() {
-    if (SV.floor > 3) return bossGate();
+    if (SV.floor > LAST) return bossGate();
     if (floorDone()) return endFloor();
     const pk = pickSkill();
     const tier = tierFor(pk.skill, pk.remed);
@@ -564,7 +574,9 @@
   const FLOOR_INTRO = {
     1: () => [{ who: 'plume', text: 'Bienvenue dans <b>les Catacombes des Noms</b> ! Ici dorment les noms qui ont oublié qui ils sont. On va les aider à se souvenir !' }],
     2: () => [{ who: 'plume', text: 'Voici <b>la Tour du Sablier</b> ! Les éclats du Sablier sont partout : passé, présent, futur… tout est mélangé. On remet de l\'ordre ?' }],
-    3: () => [{ who: 'plume', text: 'Le <b>Labyrinthe Mêle-Tout</b> ! Zarbor a tout mélangé ici : les noms ET les temps. Les énigmes seront plus difficiles…' }, { who: 'plume', text: 'Mais je crois en toi ! Remplis le Sceau et la porte de Zarbor s\'ouvrira.', mood: null }],
+    3: () => [{ who: 'plume', text: 'Ça chauffe ! Voici <b>la Forge des Verbes</b>. Ici, on forge les phrases : chaque phrase a un <b>sujet</b> (qui fait l\'action) et un <b>verbe</b> (l\'action).' },
+      { who: 'plume', text: 'Et chaque verbe a un nom de famille : son <b>infinitif</b>. Je pars → partir !' }],
+    4: () => [{ who: 'plume', text: 'Le <b>Labyrinthe Mêle-Tout</b> ! Zarbor a tout mélangé ici : les noms, les temps, les sujets ET les verbes. Les énigmes seront plus difficiles…' }, { who: 'plume', text: 'Mais je crois en toi ! Remplis le Sceau et la porte de Zarbor s\'ouvrira.', mood: null }],
   };
 
   /* ---------- Fin d'étage : camp de repos ---------- */
@@ -572,7 +584,7 @@
     const done = SV.floor;
     SV.floor++; SV.roomInFloor = 0; SV.remed = null;
     save();
-    if (done >= 3) return bossGate();
+    if (done >= LAST) return bossGate();
     camp(done);
   }
   function camp(doneFloor) {
@@ -613,7 +625,8 @@
     $('#kShop').onclick = shop; $('#kBook').onclick = grimoire;
     $('#kGo').onclick = () => window.BOSS.start('boss');
     dialog([{ who: 'plume', text: 'Le Sceau brille… ' + G('tu es prête', 'tu es prêt') + ' ! Pour battre Zarbor, il faudra utiliser <b>le bon pouvoir</b>, et vite !' },
-      { who: 'plume', text: '<b>Couronne</b> pour un nom propre, <b>Bouclier</b> pour un nom commun. <b>Pierre</b> pour le passé, <b>Vent</b> pour le présent, <b>Flamme</b> pour le futur. Tu peux relire le Grimoire avant d\'y aller !' }]);
+      { who: 'plume', text: '<b>Couronne</b> pour un nom propre, <b>Bouclier</b> pour un nom commun. <b>Pierre</b> pour le passé, <b>Vent</b> pour le présent, <b>Flamme</b> pour le futur. Et pour les sujets, les verbes et les infinitifs, touche directement le bon mot !' },
+      { who: 'plume', text: 'Tu peux relire le Grimoire avant d\'y aller !' }]);
   }
 
   /* ================= Modales : Grimoire, boutique, parent, menu ================= */
@@ -698,7 +711,7 @@
           ${SV.bossWon ? `<button class="big" id="tArena">${ART.icon('flame', 'mini')} Arène de Zarbor</button>` : ''}
           <div class="trow"><button class="small" id="tBook">Grimoire</button><button class="small" id="tPar">Espace parent</button></div>
         </div>
-        <p class="lessons">Révisions : nom commun et nom propre · passé, présent, futur</p>
+        <p class="lessons">Révisions : nom commun et nom propre · passé, présent, futur · sujet, verbe et infinitif</p>
       </div>`;
     if (can) $('#tCont').onclick = () => { AUDIO.unlock(); continueGame(); };
     $('#tNew').onclick = () => { AUDIO.unlock(); if (can) confirmNew(); else createScreen(); };
@@ -711,7 +724,7 @@
     $('#nNo').onclick = closeModal;
   }
   function continueGame() {
-    if (SV.floor > 3) return bossGate();
+    if (SV.floor > LAST) return bossGate();
     nextRoom();
   }
   function createScreen() {
@@ -772,7 +785,7 @@
     if (e.key === 'h' || e.key === 'H') help();
     if (e.key === 'Escape') menu();
     if (DEBUG && e.key === 'n' && R && !R.solved) { R.ents.forEach((x) => { if (x.item && x.item.correct) x.done = true; if (x.kind === 'orb') x.done = true; }); solve(R.p.mech === 'choose'); }
-    if (DEBUG && e.key === 'b') { SV.floor = 4; window.BOSS.start('boss'); }
+    if (DEBUG && e.key === 'b') { SV.floor = LAST + 1; window.BOSS.start('boss'); }
   });
 
   /* ================= Boutons HUD ================= */

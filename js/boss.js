@@ -10,11 +10,15 @@
     present: { name: 'Souffle du vent', sub: 'Présent', icon: 'wind', col: '#a8dcff', key: '4' },
     futur: { name: 'Flamme future', sub: 'Futur', icon: 'fire', col: '#ff8a3d', key: '5' },
   };
+  const ALLK = ['nom', 'temps', 'sujet', 'verbe', 'infinitif'];
   const PHASES = [
-    { kind: 'nom', title: 'Phase 1 · Les noms', powers: ['propre', 'commun'], hits: 6, time: 9, level: 2 },
-    { kind: 'temps', title: 'Phase 2 · Les temps', powers: ['passe', 'present', 'futur'], hits: 6, time: 10, level: 2 },
-    { kind: 'mix', title: 'Phase 3 · Le Grand Mélange', powers: ['propre', 'commun', 'passe', 'present', 'futur'], hits: 6, time: 9, level: 3 },
+    { kinds: ['nom'], title: 'Phase 1 · Les noms', powers: ['propre', 'commun'], hits: 5, time: 9, level: 2 },
+    { kinds: ['temps'], title: 'Phase 2 · Les temps', powers: ['passe', 'present', 'futur'], hits: 5, time: 10, level: 2 },
+    { kinds: ['sujet', 'verbe', 'infinitif'], title: 'Phase 3 · Sujets et verbes', powers: [], hits: 5, time: 11, level: 2 },
+    { kinds: ALLK, title: 'Phase 4 · Le Grand Mélange', powers: Object.keys(POWERS), hits: 6, time: 10, level: 3 },
   ];
+  const SKILL_OF = { nom: 'nom_type', temps: 'temps_phrase', sujet: 'sujet', verbe: 'verbe', infinitif: 'infinitif' };
+  const WORD_COL = '#b48cff';
   const TOTAL = PHASES.reduce((a, p) => a + p.hits, 0);
   let B = null, tmr = 0;
 
@@ -34,9 +38,9 @@
         <div id="bHero" class="bhero">${ART.hero(S.avatar, S.hat)}</div><div class="bpet">${ART.plume(S.acc)}</div>
         <div class="hearts" id="bHearts"></div><div class="combo" id="bCombo"></div>
       </div>
-      <div class="powers" id="bPowers">${Object.entries(POWERS).map(([k, p]) => `<button class="pw" data-k="${k}" style="--c:${p.col}"><span class="kbd">${p.key}</span>${ART.icon(p.icon)}<b>${p.sub}</b><small>${p.name}</small></button>`).join('')}</div>
+      <div class="powers" id="bPowers"></div>
       <button class="small bquit" id="bQuit">Quitter</button>`;
-    $$('.pw').forEach((b) => b.addEventListener('pointerdown', (e) => { e.preventDefault(); answer(b.dataset.k); }));
+    el('bPowers').addEventListener('pointerdown', (e) => { const b = e.target.closest('.pw'); if (!b) return; e.preventDefault(); answer(b.dataset.k); });
     el('bQuit').onclick = () => { stop(); G.titleScreen(); };
   }
   function hud() {
@@ -46,8 +50,19 @@
     if (el('bScore')) el('bScore').textContent = B.score;
     el('bHearts').innerHTML = Array.from({ length: B.maxHearts }, (_, i) => ART.icon(i < B.hearts ? 'heart' : 'heartEmpty', 'hrt')).join('');
     el('bCombo').innerHTML = B.combo >= 2 ? 'Combo ×' + B.combo : '';
-    const allowed = B.mode === 'arena' ? Object.keys(POWERS) : ph.powers;
-    $$('.pw').forEach((b) => { b.hidden = !allowed.includes(b.dataset.k); });
+  }
+  // Boutons de réponse : pouvoirs (noms, temps) ou mots à toucher (sujet, verbe, infinitif)
+  function drawButtons(q) {
+    const ph = PHASES[B.phase];
+    const esc = G.esc;
+    if (q && q.choices) {
+      el('bPowers').className = 'powers words';
+      el('bPowers').innerHTML = q.choices.map((c, i) => `<button class="pw word" data-k="${esc(c)}" data-key="${i + 1}" style="--c:${WORD_COL}"><span class="kbd">${i + 1}</span><b>${esc(c)}</b></button>`).join('');
+      return;
+    }
+    const allowed = B.mode === 'arena' || ph.powers.length === 5 ? Object.keys(POWERS) : ph.powers;
+    el('bPowers').className = 'powers';
+    el('bPowers').innerHTML = allowed.map((k) => { const p = POWERS[k]; return `<button class="pw" data-k="${k}" data-key="${p.key}" style="--c:${p.col}"><span class="kbd">${p.key}</span>${ART.icon(p.icon)}<b>${p.sub}</b><small>${p.name}</small></button>`; }).join('');
   }
 
   function start(mode) {
@@ -58,7 +73,7 @@
     render(); hud();
     if (mode === 'arena') {
       B.tmax = 8;
-      G.dialog([{ who: 'zarbor', mood: 'nice', text: 'Bienvenue dans mon Arène, ' + G.esc(S.name) + ' ! Ici, ça ne s\'arrête jamais : noms et temps, de plus en plus vite. Record actuel : <b>' + S.arenaBest + '</b>.' }], () => next());
+      G.dialog([{ who: 'zarbor', mood: 'nice', text: 'Bienvenue dans mon Arène, ' + G.esc(S.name) + ' ! Ici, ça ne s\'arrête jamais : noms, temps, sujets et verbes, de plus en plus vite. Record actuel : <b>' + S.arenaBest + '</b>.' }], () => next());
       return;
     }
     G.dialog([
@@ -76,13 +91,15 @@
   function next() {
     if (!B) return;
     const ph = PHASES[B.phase];
-    let kind = B.mode === 'arena' || ph.kind === 'mix' ? (Math.random() < 0.45 ? 'nom' : 'temps') : ph.kind;
+    const kinds = B.mode === 'arena' ? ALLK : ph.kinds;
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
     const level = B.mode === 'arena' ? (B.score > 12 ? 3 : 2) : ph.level;
     B.q = CONTENT.duelQuestion(kind, level);
     el('bSub').textContent = B.q.sub;
     el('bText').textContent = B.q.text;
     el('bFeed').innerHTML = '';
     el('bSpell').className = 'spell show k-' + kind;
+    drawButtons(B.q);
     el('bZar').classList.add('cast'); setTimeout(() => el('bZar') && el('bZar').classList.remove('cast'), 500);
     AUDIO.S.zarbor();
     B.left = B.tmax; B.open = true; B.t0 = performance.now();
@@ -116,18 +133,18 @@
   function answer(k) {
     if (!B || !B.open) return;
     const ph = PHASES[B.phase];
-    if (k && B.mode !== 'arena' && !ph.powers.includes(k)) return;
+    if (k && !Array.from(el('bPowers').children).some((b) => b.dataset.k === k)) return;
     B.open = false; clearInterval(tmr);
     const used = (performance.now() - B.t0) / 1000;
     const ok = k === B.q.answer;
     B.answered++;
-    const right = POWERS[B.q.answer];
+    const right = POWERS[B.q.answer] || { name: 'Éclair du Verbe', sub: '« ' + G.esc(B.q.answer) + ' »', icon: 'wand' };
     if (ok) {
       B.correct++; B.combo++;
       B.score += 1 + Math.floor(B.combo / 3);
       AUDIO.S.spell(k);
       el('bFeed').innerHTML = '<span class="ok">' + right.name + ' !</span>';
-      fly(el('bHero'), el('bZar'), ART.icon(POWERS[k].icon), 'pp', () => {
+      fly(el('bHero'), el('bZar'), ART.icon(right.icon), 'pp', () => {
         if (!B) return;
         el('bZar').innerHTML = ART.zarbor('hurt'); el('bZar').classList.add('hit');
         setTimeout(() => { if (B && el('bZar')) { el('bZar').innerHTML = ART.zarbor(); el('bZar').classList.remove('hit'); } }, 450);
@@ -141,7 +158,7 @@
     } else {
       B.combo = 0; B.hearts--;
       B.mistakes.push({ text: B.q.text, answer: right.sub, why: B.q.why });
-      const s = G.SV; s.mistakes.unshift({ skill: B.q.kind === 'nom' ? 'nom_type' : 'temps_phrase', item: B.q.text, why: B.q.why, t: Date.now() }); s.mistakes = s.mistakes.slice(0, 40);
+      const s = G.SV; s.mistakes.unshift({ skill: SKILL_OF[B.q.kind], item: B.q.text, why: B.q.why, t: Date.now() }); s.mistakes = s.mistakes.slice(0, 40);
       el('bFeed').innerHTML = '<span class="ko">' + (k ? 'Raté !' : 'Trop tard !') + ' C\'était <b>' + right.sub + '</b>. ' + G.esc(B.q.why) + '</span>';
       fly(el('bZar'), el('bHero'), '<i class="zorb"></i>', 'zp', () => {
         if (!B) return;
@@ -159,8 +176,11 @@
     const lines = B.phase === 1
       ? [{ who: 'zarbor', mood: 'hurt', text: 'Grrr… Tu connais tes noms ! Mais le temps ? Hier, demain, tout ça, c\'est pareil !' },
         { who: 'plume', text: 'Maintenant, des phrases ! <b>Pierre</b> pour le passé (3), <b>Vent</b> pour le présent (4), <b>Flamme</b> pour le futur (5).' }]
+      : B.phase === 2
+      ? [{ who: 'zarbor', mood: 'hurt', text: 'Hmpf ! Et mes phrases ? Tu sauras dire QUI fait l\'action, et QUELLE est l\'action ?' },
+        { who: 'plume', text: 'Zarbor demande le <b>sujet</b>, le <b>verbe</b> ou l\'<b>infinitif</b>. Lis bien la question, puis touche le bon mot (touches 1 à 4) !' }]
       : [{ who: 'zarbor', mood: 'hurt', text: 'Assez ! Voici mon sort ultime : <b>le Grand Mélange</b> !' },
-        { who: 'plume', text: 'Noms ET temps, tout mélangé, et plus vite ! Regarde bien si c\'est un <b>mot</b> ou une <b>phrase</b>. Tu peux le faire !' }];
+        { who: 'plume', text: 'Tout est mélangé, et plus vite ! Lis bien la question en haut de la carte : nom, temps, sujet, verbe ou infinitif ? Tu peux le faire !' }];
     G.dialog(lines, phaseStart);
   }
   function defeat() {
@@ -217,8 +237,8 @@
   function stop() { clearInterval(tmr); if (B) B.open = false; B = null; }
   function key(e) {
     if (G.isDialog() || !B) return;
-    const k = Object.keys(POWERS).find((x) => POWERS[x].key === e.key);
-    if (k) { e.preventDefault(); const b = document.querySelector('.pw[data-k="' + k + '"]'); if (b && !b.hidden) { b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 150); answer(k); } }
+    const b = Array.from(document.querySelectorAll('#bPowers .pw')).find((x) => x.dataset.key === e.key);
+    if (b) { e.preventDefault(); b.classList.add('press'); setTimeout(() => b.classList.remove('press'), 150); answer(b.dataset.k); }
     if (e.key === 'Escape') G.menu();
   }
   window.BOSS = { start, stop, key, resize() {} };

@@ -217,8 +217,9 @@
   const THEMES = {
     1: { floorA: '#b9a7d9', floorB: '#ad9ad0', grout: '#9a86c0', wall: '#5d4785', wallHi: '#7a63a6', wallLo: '#47346a', banner: '#7fe0c3', name: 'Les Catacombes des Noms' },
     2: { floorA: '#f2d2a9', floorB: '#e9c497', grout: '#d4a978', wall: '#9c6b5a', wallHi: '#b88674', wallLo: '#7d5243', banner: '#ff8a3d', name: 'La Tour du Sablier' },
-    3: { floorA: '#e8b4d4', floorB: '#dfa6ca', grout: '#c98bb5', wall: '#6e3f86', wallHi: '#8b58a6', wallLo: '#542f68', banner: '#ffd166', name: 'Le Labyrinthe Mêle-Tout' },
-    4: { floorA: '#3b2a63', floorB: '#35255a', grout: '#2a1c48', wall: '#22163c', wallHi: '#3b2a63', wallLo: '#150d28', banner: '#b48cff', name: 'Le Trône de Zarbor' },
+    3: { floorA: '#a9c7d8', floorB: '#9dbccf', grout: '#7fa3b8', wall: '#3f5e78', wallHi: '#557894', wallLo: '#2e475c', banner: '#ff8a3d', name: 'La Forge des Verbes' },
+    4: { floorA: '#e8b4d4', floorB: '#dfa6ca', grout: '#c98bb5', wall: '#6e3f86', wallHi: '#8b58a6', wallLo: '#542f68', banner: '#ffd166', name: 'Le Labyrinthe Mêle-Tout' },
+    5: { floorA: '#3b2a63', floorB: '#35255a', grout: '#2a1c48', wall: '#22163c', wallHi: '#3b2a63', wallLo: '#150d28', banner: '#b48cff', name: 'Le Trône de Zarbor' },
   };
   const uri = (s) => 'url("data:image/svg+xml;utf8,' + encodeURIComponent(s) + '")';
   function floorPattern(th) {

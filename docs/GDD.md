@@ -1,8 +1,8 @@
 # GRIMORIA — Le Donjon des Mots Perdus
-### Game Design Document & Bible narrative — v1.0
+### Game Design Document & Bible narrative — v1.1
 
-> Dungeon crawler éducatif, heroic fantasy kawaii, pour réviser deux leçons de CE1/CE2 :
-> **G06 – Nom commun et nom propre** et **Passé, présent, futur**.
+> Dungeon crawler éducatif, heroic fantasy kawaii, pour réviser trois leçons de CE1/CE2 :
+> **G06 – Nom commun et nom propre**, **Passé, présent, futur** et **Le sujet, le verbe et l'infinitif** (ajoutée en v1.1).
 
 ---
 
@@ -55,7 +55,11 @@ Le contenu reprend **mot pour mot** les définitions et exemples des leçons, po
 | Temps | Situer une phrase (Autrefois, on voyageait en calèche / Aujourd'hui, on roule en voiture / Bientôt, on voyagera en soucoupe volante) | `temps_phrase` | Dire si une phrase est au passé, présent ou futur |
 | Temps (prolongement) | Le verbe est le mot qui change avec le temps (*voyageait / roule / voyagera*) | `temps_verbe` | Trouver le verbe ; situer une phrase **sans** mot indicateur |
 
-`temps_verbe` n'apparaît qu'au 3ᵉ étage : c'est le niveau « expert » qui prépare aux questions pièges du contrôle.
+| Sujet & verbe | Le sujet est QUI fait l'action (« Qui est-ce qui … ? ») ; peut être un nom ou un pronom (je, tu, il, nous…) | `sujet` | Trouver le sujet d'une phrase, même quand un complément de temps ou de lieu est placé devant |
+| Sujet & verbe | Le verbe dit ce que fait le sujet ; il change avec la personne et le temps ; *ne … pas* l'encadre | `verbe` | Trouver le verbe conjugué, y compris dans une phrase négative ou à l'imparfait / au futur |
+| Sujet & verbe | L'infinitif est le nom du verbe (astuce « il faut … ») | `infinitif` | *je pars → partir*, *nous sommes → être*, *ils vont → aller* |
+
+`temps_verbe` n'apparaît qu'au 4ᵉ étage : c'est le niveau « expert » qui prépare aux questions pièges du contrôle.
 
 ---
 
@@ -78,7 +82,7 @@ Entrer → Plume annonce la consigne → explorer / agir → feedback immédiat 
 Salles adaptatives → la jauge du **Sceau** se remplit avec la maîtrise → page du Grimoire débloquée à chaque nouvelle notion → **Camp de repos** (boutique, Grimoire, résumé) → étage suivant.
 
 **Macro-boucle (20–40 min) — l'aventure**
-3 étages → Porte du Sceau (vérifie la maîtrise) → duel contre Zarbor → diplôme → **Arène** (duel infini, record à battre) pour les révisions des jours suivants.
+4 étages → Porte du Sceau (vérifie la maîtrise) → duel contre Zarbor → diplôme → **Arène** (duel infini, record à battre) pour les révisions des jours suivants.
 
 ---
 
@@ -88,8 +92,9 @@ Salles adaptatives → la jauge du **Sceau** se remplit avec la maîtrise → pa
 |---|---|---|---|---|
 | 1 | Les Catacombes des Noms | `nom_def`, `nom_type`, `majuscule`, `nom_phrase` | Niveau 1 | ≥ 5 salles **et** toutes les notions ≥ 60 %, ou 10 salles |
 | 2 | La Tour du Sablier | `temps_def`, `temps_mots`, `temps_phrase` | Niveau 1 | ≥ 5 salles **et** toutes ≥ 60 %, ou 9 salles |
-| 3 | Le Labyrinthe Mêle-Tout | Toutes + `temps_verbe` | Niveau 2 | ≥ 4 salles **et** toutes ≥ 70 %, ou 10 salles |
-| ★ | Le Trône de Zarbor | Tout | — | Duel en 3 phases |
+| 3 | La Forge des Verbes | `sujet`, `verbe`, `infinitif` | Niveau 1 | ≥ 5 salles **et** toutes ≥ 60 %, ou 9 salles |
+| 4 | Le Labyrinthe Mêle-Tout | Toutes + `temps_verbe` | Niveau 2 | ≥ 5 salles **et** toutes ≥ 70 %, ou 12 salles |
+| ★ | Le Trône de Zarbor | Tout | — | Duel en 4 phases |
 
 **Crescendo.**
 - Chaque notion est **présentée** (page du Grimoire) avant d'être testée.
@@ -122,6 +127,9 @@ Quatre mécaniques génériques, habillées de plusieurs façons :
 | `temps_mots` | Briser les vases d'un temps (2 temps mélangés) | Trier sur 3 autels | Sonner les cloches dans l'ordre |
 | `temps_phrase` | Porte Passé/Présent/Futur, mot du temps courant | Mots rares (*Jadis, Dans un jour*) ; ordonner 3 phrases | Phrase **sans** mot du temps : seul le verbe indique |
 | `temps_verbe` | — | Porte du verbe | Briser les verbes conjugués à un temps donné |
+| `sujet` | Porte du sujet (sujet – verbe – complément) | Complément placé en tête (« Ce matin, … ») ; ou trier les morceaux de la phrase sur les autels Sujet / Verbe / Le reste | Sujets composés (*Lisa et Arthur*), pronoms |
+| `verbe` | Porte du verbe | Deux phrases : allumer les torches des deux verbes | Phrase négative (*ne … pas*), imparfait, futur |
+| `infinitif` | « Quel est l'infinitif de *tu chantes* ? » : 3 portes (bon infinitif, forme conjuguée, faux infinitif) | Trier des verbes conjugués sur les autels de leur infinitif (*être / avoir / aller*…) | Verbe pris dans une phrase, 4 portes |
 
 Chaque élément porte sa **justification** (`why`), affichée par Plume en cas d'erreur.
 
@@ -188,9 +196,10 @@ Accessible seulement quand le niveau est validé (fin du 3ᵉ étage).
 **Déroulé**
 - **Phase 1 – Les noms** : Zarbor lance des mots (*Moustik*, *un livre*, *paris* privé de sa majuscule…) → Couronne ou Bouclier.
 - **Phase 2 – Les temps** : Zarbor parle en phrases → Pierre, Vent ou Flamme.
-- **Phase 3 – Le Grand Mélange** : noms et phrases alternent, plus vite, phrases sans mot du temps.
+- **Phase 3 – Sujets et verbes** : Zarbor lance une phrase et demande le sujet, le verbe ou l'infinitif ; l'enfant touche directement le bon mot (« Éclair du Verbe »).
+- **Phase 4 – Le Grand Mélange** : toutes les questions alternent, plus vite, phrases sans mot du temps.
 
-6 sorts réussis par phase vident la barre de vie de Zarbor. L'enfant a 5 cœurs. Défaite = revue des erreurs avec Plume, puis revanche immédiate (pas besoin de refaire le donjon).
+5 sorts réussis par phase (6 pour la dernière) vident la barre de vie de Zarbor. L'enfant a 5 cœurs. Défaite = revue des erreurs avec Plume, puis revanche immédiate (pas besoin de refaire le donjon).
 
 **Victoire** : cinématique de rédemption de Zarbor, diplôme de Gardien(ne) du Grimoire, déblocage de l'**Arène**.
 
@@ -293,8 +302,9 @@ Grimoria est un royaume né des pages d'un livre géant, le **Grand Grimoire**. 
 
 1. **Les Catacombes des Noms** — Galeries lavande où dorment les noms qui ont perdu leur couronne. Vases bavards, statues qui attendent leur majuscule, torches éteintes.
 2. **La Tour du Sablier** — Tour couleur sable couverte de cadrans ; les éclats du Sablier flottent partout. Cloches du temps, autels de Pierre, de Vent et de Flamme.
-3. **Le Labyrinthe Mêle-Tout** — Couloirs roses et violets où Zarbor a tout mélangé : noms et temps en même temps.
-4. **Le Trône de Zarbor** — Salle ronde sous un ciel d'étoiles, où trône le Sablier brisé.
+3. **La Forge des Verbes** — Atelier bleu acier où l'on forge les phrases. Chaque phrase y a un sujet (qui agit) et un verbe (l'action) ; chaque verbe garde son nom de famille, l'infinitif, gravé sur un autel.
+4. **Le Labyrinthe Mêle-Tout** — Couloirs roses et violets où Zarbor a tout mélangé : noms, temps, sujets et verbes.
+5. **Le Trône de Zarbor** — Salle ronde sous un ciel d'étoiles, où trône le Sablier brisé.
 
 ## 16.5 Script des scènes clés
 
@@ -306,13 +316,15 @@ Grimoria est un royaume né des pages d'un livre géant, le **Grand Grimoire**. 
 
 **Étage 1** — Plume : « Ici dorment les noms qui ont oublié qui ils sont. Rappelons-leur ! Un nom, c'est un mot qui désigne une personne, un animal ou une chose. »
 **Étage 2** — Plume : « Les éclats du Sablier sont partout ! Passé, présent, futur… tout est mélangé. On remet de l'ordre ? »
-**Étage 3** — Plume : « Le Labyrinthe Mêle-Tout ! Zarbor a tout mélangé ici. Montre-lui tout ce que tu sais ! »
+**Étage 3** — Plume : « Ça chauffe ! Voici la Forge des Verbes. Chaque phrase a un sujet, qui fait l'action, et un verbe, l'action. Et chaque verbe a un nom de famille : son infinitif. Je pars → partir ! »
+**Étage 4** — Plume : « Le Labyrinthe Mêle-Tout ! Zarbor a tout mélangé ici. Montre-lui tout ce que tu sais ! »
 **Porte du Sceau** — Plume : « Le Sceau brille… tu es prêt(e) ! Zarbor nous attend. »
 
 **Duel**
 - Zarbor : « Hé hé hé ! Tu crois connaître tes noms ? Pare donc ceci ! »
 - Phase 2 : « Grrr… Et le temps ? Hier, demain, tout ça, c'est pareil ! »
-- Phase 3 : « Assez ! Le Grand Mélange ! »
+- Phase 3 : « Hmpf ! Et mes phrases ? Tu sauras dire QUI fait l'action, et QUELLE est l'action ? »
+- Phase 4 : « Assez ! Le Grand Mélange ! »
 - Victoire : Zarbor : « Snif… En fait… je n'ai jamais compris la différence… » Héros : « Je vais t'expliquer ! » Zarbor : « Alors… *plus tard*, je serai un gentil mage ! … C'est du futur, ça ? » Plume : « Plume de plume ! C'est du futur ! »
 
 **Épilogue** — Le Sablier se reforme, les couronnes retournent sur les noms propres, Zarbor devient l'apprenti de Plume. « Et toi, Gardien(ne) du Grimoire, tu pourras revenir t'entraîner dans l'Arène quand tu veux. »
@@ -337,6 +349,9 @@ Grimoria est un royaume né des pages d'un livre géant, le **Grand Grimoire**. 
 - **Présent** : l'action se passe maintenant — *Maintenant, Pour l'instant, Immédiatement, En ce moment, Aujourd'hui*. 🌬️
 - **Futur** : l'action se passera plus tard — *Bientôt, L'année prochaine, Demain, Plus tard, Dans un jour*. 🔥
 - **Le verbe** change avec le temps — *on voyageait / on roule / on voyagera*.
+- **Le sujet** : QUI fait l'action — « Qui est-ce qui chante ? Lisa. »
+- **Le verbe** : l'action ; il change avec le sujet — *je chante, nous chantons*. *Ne … pas* l'encadre.
+- **L'infinitif** : le nom du verbe (« il faut … ») — *je pars → partir, nous sommes → être*.
 
 ## 17.2 Exemples de contenus
 

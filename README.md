@@ -1,9 +1,9 @@
 # Grimoria — Le Donjon des Mots Perdus
 
-Dungeon crawler éducatif heroic fantasy kawaii pour réviser deux leçons de CE1/CE2 :
-**nom commun / nom propre** et **passé, présent, futur**.
+Dungeon crawler éducatif heroic fantasy kawaii pour réviser trois leçons de CE1/CE2 :
+**nom commun / nom propre**, **passé, présent, futur** et **sujet, verbe, infinitif**.
 
-Chaque salle du donjon est une énigme tirée de la leçon (briser les vases qui disent faux, couronner les noms propres, allumer les torches des noms, passer par la porte du bon temps, sonner les cloches dans l'ordre…). Plume, un bébé dragon, explique les règles, corrige chaque erreur et donne des indices. La difficulté s'adapte aux réussites et aux erreurs. À la fin, un duel de rapidité contre le mage Zarbor : chaque notion devient un pouvoir (Couronne, Bouclier, Pierre, Vent, Flamme).
+Chaque salle du donjon est une énigme tirée de la leçon (briser les vases qui disent faux, couronner les noms propres, allumer les torches des noms, passer par la porte du bon temps, sonner les cloches dans l'ordre…). Plume, un bébé dragon, explique les règles, corrige chaque erreur et donne des indices. La difficulté s'adapte aux réussites et aux erreurs. À la fin, un duel de rapidité contre le mage Zarbor : chaque notion devient un pouvoir (Couronne, Bouclier, Pierre, Vent, Flamme), et les questions sur le sujet, le verbe et l'infinitif se répondent en touchant le bon mot.
 
 ## Jouer
 

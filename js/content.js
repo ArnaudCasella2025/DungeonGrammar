@@ -35,12 +35,22 @@
     temps_verbe: { title: 'Le verbe change avec le temps', icon: 'wand',
       text: 'Le <b>verbe</b>, c\'est le mot de l\'action. C\'est lui qui change quand on change de temps !<br>Passé : souvent <b>-ait</b> (voyageait). Futur : souvent <b>-ra</b> (voyagera).',
       ex: 'on voyageait (passé) · on roule (présent) · on voyagera (futur)' },
+    sujet: { title: 'Le sujet', icon: 'crown',
+      text: 'Le <b>sujet</b>, c\'est QUI (ou CE QUI) fait l\'action du verbe.<br>Pour le trouver, pose la question <b>« Qui est-ce qui … ? »</b> avec le verbe.<br>Le sujet peut être un nom (Lisa, le dragon) ou un petit mot comme je, tu, il, elle, nous, vous, ils, elles.',
+      ex: 'Lisa chante. → Qui est-ce qui chante ? Lisa : c\'est le sujet. · Nous partons. → nous' },
+    verbe: { title: 'Le verbe', icon: 'wand',
+      text: 'Le <b>verbe</b> dit ce que fait le sujet (l\'action) ou ce qu\'il est.<br>C\'est le mot qui <b>change</b> quand on change de sujet ou de temps : je chante, nous chantons, il chantera.<br>Dans une phrase négative, <b>ne … pas</b> se place autour du verbe.',
+      ex: 'Le chat dort. → dort · Lisa ne mange pas. → mange' },
+    infinitif: { title: 'L\'infinitif', icon: 'book',
+      text: 'L\'<b>infinitif</b>, c\'est le nom du verbe, celui qu\'on trouve dans le dictionnaire. Il se termine souvent par <b>-er, -ir, -re</b> ou <b>-oir</b>.<br>Astuce : dis <b>« il faut … »</b> devant le verbe.',
+      ex: 'je pars → il faut partir · tu chantes → chanter · nous sommes → être · ils vont → aller' },
   };
 
   const SKILL_NAMES = {
     nom_def: 'Définir le nom', nom_type: 'Nom commun / nom propre', majuscule: 'La majuscule',
     nom_phrase: 'Les noms dans la phrase', temps_def: 'Passé, présent, futur', temps_mots: 'Les mots du temps',
     temps_phrase: 'Le temps d\'une phrase', temps_verbe: 'Le verbe et le temps',
+    sujet: 'Trouver le sujet', verbe: 'Trouver le verbe', infinitif: 'L\'infinitif du verbe',
   };
 
   /* ---------- Noms ---------- */
@@ -398,6 +408,145 @@
       hint: VERB_ENDING_WHY[target] };
   }
 
+
+  /* ---------- Sujet, verbe, infinitif ---------- */
+  // [infinitif, je, tu, il, nous, vous, ils, imparfait (il), futur (il), compléments, faux infinitif]
+  const CONJ = [
+    ['partir', 'pars', 'pars', 'part', 'partons', 'partez', 'partent', 'partait', 'partira', ['en voyage', 'à l\'école'], 'parter'],
+    ['chanter', 'chante', 'chantes', 'chante', 'chantons', 'chantez', 'chantent', 'chantait', 'chantera', ['une chanson', 'au château'], 'chantir'],
+    ['jouer', 'joue', 'joues', 'joue', 'jouons', 'jouez', 'jouent', 'jouait', 'jouera', ['au ballon', 'dans le jardin'], 'jouire'],
+    ['manger', 'mange', 'manges', 'mange', 'mangeons', 'mangez', 'mangent', 'mangeait', 'mangera', ['une pomme', 'un gâteau'], 'mangir'],
+    ['finir', 'finis', 'finis', 'finit', 'finissons', 'finissez', 'finissent', 'finissait', 'finira', ['le gâteau', 'la potion'], 'finer'],
+    ['dessiner', 'dessine', 'dessines', 'dessine', 'dessinons', 'dessinez', 'dessinent', 'dessinait', 'dessinera', ['un château', 'une étoile'], 'dessinir'],
+    ['dormir', 'dors', 'dors', 'dort', 'dormons', 'dormez', 'dorment', 'dormait', 'dormira', ['dans la tour', 'sous un arbre'], 'dormer'],
+    ['être', 'suis', 'es', 'est', 'sommes', 'êtes', 'sont', 'était', 'sera', ['dans la forêt', 'au château'], 'esser'],
+    ['avoir', 'ai', 'as', 'a', 'avons', 'avez', 'ont', 'avait', 'aura', ['un ballon', 'une épée'], 'aver'],
+    ['aller', 'vais', 'vas', 'va', 'allons', 'allez', 'vont', 'allait', 'ira', ['à l\'école', 'au parc'], 'voner'],
+    ['faire', 'fais', 'fais', 'fait', 'faisons', 'faites', 'font', 'faisait', 'fera', ['une potion', 'un dessin'], 'faiser'],
+    ['prendre', 'prends', 'prends', 'prend', 'prenons', 'prenez', 'prennent', 'prenait', 'prendra', ['une épée', 'le train'], 'prender'],
+    ['lire', 'lis', 'lis', 'lit', 'lisons', 'lisez', 'lisent', 'lisait', 'lira', ['un livre', 'une histoire'], 'liser'],
+    ['courir', 'cours', 'cours', 'court', 'courons', 'courez', 'courent', 'courait', 'courra', ['dans le jardin', 'vers le château'], 'courer'],
+    ['voir', 'vois', 'vois', 'voit', 'voyons', 'voyez', 'voient', 'voyait', 'verra', ['un dragon', 'la mer'], 'voyer'],
+    ['venir', 'viens', 'viens', 'vient', 'venons', 'venez', 'viennent', 'venait', 'viendra', ['au château', 'à la fête'], 'viener'],
+    ['grandir', 'grandis', 'grandis', 'grandit', 'grandissons', 'grandissez', 'grandissent', 'grandissait', 'grandira', ['vite', 'chaque jour'], 'grander'],
+  ];
+  const EASY_CONJ = ['partir', 'chanter', 'jouer', 'manger', 'finir', 'dessiner', 'dormir'];
+  const PRON = ['je', 'tu', 'il', 'nous', 'vous', 'ils'];
+  const vowel = (w) => /^[aeéèêiouyh]/i.test(w);
+  const withPron = (p, f) => (p === 0 && vowel(f) ? 'j\'' + f : PRON[p] + ' ' + f);
+  // [texte, personne (0-5), nom propre ?]
+  const VSUBJ = [['Je', 0], ['Tu', 1], ['Lisa', 2, true], ['Arthur', 2, true], ['Moustik', 2, true], ['Le dragon', 2], ['La princesse', 2], ['Il', 2], ['Elle', 2],
+    ['Nous', 3], ['Vous', 4], ['Les enfants', 5], ['Ils', 5], ['Elles', 5], ['Lisa et Arthur', 5, true], ['Mes amis', 5], ['Le petit chat', 2]];
+  const FRONT = ['Ce matin,', 'Dans le jardin,', 'Aujourd\'hui,', 'Au château,', 'Ce soir,', 'Pendant la récré,'];
+  // Construit une phrase en groupes : F (début), S (sujet), N (ne … pas), V (verbe), C (complément)
+  function svSentence(o = {}) {
+    let v, subj;
+    for (let k = 0; k < 50; k++) {
+      v = pick(o.easy ? CONJ.filter((c) => EASY_CONJ.includes(c[0])) : CONJ);
+      subj = pick(o.short ? VSUBJ.filter((x) => x[0].split(' ').length <= 2) : VSUBJ);
+      if (!(subj[1] === 0 && vowel(v[1]))) break;
+    }
+    let form = v[1 + subj[1]];
+    let tense = 'present';
+    if (o.tenses && subj[1] === 2 && Math.random() < 0.5) { tense = pick(['passe', 'futur']); form = tense === 'passe' ? v[7] : v[8]; }
+    let comp = pick(v[9]);
+    let neg = o.neg && Math.random() < 0.5 && subj[1] !== 0;
+    if (neg) { const ok = v[9].filter((c) => !/^(un|une|des) /.test(c)); if (ok.length) comp = pick(ok); else neg = false; }
+    const fronts = FRONT.filter((f) => (tense === 'present' || /jardin|château|récré/.test(f)) && !f.toLowerCase().split(/[ ,']/).some((w) => w.length > 4 && comp.includes(w)));
+    const front = o.front && Math.random() < 0.6 && fronts.length ? pick(fronts) : null;
+    let st = subj[0];
+    if (front && !subj[2]) st = st.charAt(0).toLowerCase() + st.slice(1);
+    const groups = [];
+    if (front) groups.push({ t: front.replace(',', ''), role: 'F' });
+    groups.push({ t: st, role: 'S' });
+    if (neg) groups.push({ t: 'ne … pas', role: 'N' });
+    groups.push({ t: form, role: 'V' });
+    groups.push({ t: comp, role: 'C' });
+    const verbPart = neg ? (vowel(form) ? 'n\'' + form : 'ne ' + form) + ' pas' : form;
+    const text = (front ? front + ' ' : '') + st + ' ' + verbPart + ' ' + comp + '.';
+    return { groups, text, inf: v[0], form, ilForm: tense === 'present' ? v[3] : form, fake: v[10], subj: st, person: subj[1], tense, neg, comp };
+  }
+  const roleWhy = (g, s, target) => {
+    if (g.role === target) return '';
+    if (g.role === 'S') return q(g.t) + ' est le sujet : c\'est QUI fait l\'action. Ce n\'est pas le verbe.';
+    if (g.role === 'V') return q(g.t) + ' est le verbe : c\'est l\'action. Le sujet, c\'est QUI fait l\'action.';
+    if (g.role === 'N') return '« ne … pas » entoure le verbe, mais ce n\'est pas le verbe.';
+    if (g.role === 'F') return q(g.t) + ' dit quand ou où. Ce n\'est ni le sujet ni le verbe.';
+    return q(g.t) + ' complète la phrase. ' + (target === 'S' ? 'Il ne répond pas à « Qui est-ce qui ' + s.ilForm + ' ? ».' : 'Ce n\'est pas l\'action.');
+  };
+
+  function sujetPuzzle(tier) {
+    const s = svSentence({ easy: tier === 1, front: tier >= 2 });
+    if (tier >= 2 && Math.random() < 0.45) {
+      const items = s.groups.filter((g) => g.role !== 'F').map((g) => ({ label: g.t, cat: g.role === 'S' ? 'S' : g.role === 'V' ? 'V' : 'X',
+        why: g.role === 'S' ? q(g.t) + ' est le sujet : il répond à « Qui est-ce qui ' + s.ilForm + ' ? ».' : g.role === 'V' ? q(g.t) + ' est le verbe : c\'est l\'action.' : q(g.t) + ' n\'est ni le sujet ni le verbe.' }));
+      return { skill: 'sujet', tier, mech: 'sort', items: shuffle(items), sentence: s.text,
+        bins: [{ cat: 'S', label: 'Sujet', icon: 'crown' }, { cat: 'V', label: 'Verbe', icon: 'wand' }, { cat: 'X', label: 'Le reste', icon: 'book' }],
+        prompt: 'Range les morceaux de la phrase : « ' + s.text + ' »',
+        say: 'Cette phrase a été coupée en morceaux ! Porte le <b>sujet</b>, le <b>verbe</b> et <b>le reste</b> sur le bon autel.',
+        hint: 'Trouve d\'abord l\'action (le verbe), puis demande : « Qui est-ce qui ' + s.ilForm + ' ? »' };
+    }
+    const items = shuffle(s.groups.map((g) => ({ label: g.t, correct: g.role === 'S', why: roleWhy(g, s, 'S') })));
+    return { skill: 'sujet', tier, mech: 'choose', items, sentence: s.text,
+      prompt: 'Passe par la porte du SUJET : « ' + s.text + ' »',
+      say: 'Le <b>sujet</b>, c\'est QUI fait l\'action. Pose la question <b>« Qui est-ce qui … ? »</b> et passe par sa porte !',
+      hint: 'Pose la question : « Qui est-ce qui ' + s.ilForm + ' ? »' };
+  }
+
+  function verbePuzzle(tier) {
+    if (tier === 2 && Math.random() < 0.6) {
+      const a = svSentence({ short: true }), b = svSentence({ short: true });
+      const words = [];
+      [a, b].forEach((s) => s.groups.forEach((g) => g.t.split(' ').forEach((w) => words.push({ w, role: g.role, g, s }))));
+      words.forEach((x, i) => { if (i === 0 || words[i - 1].w.endsWith('.')) x.w = cap(x.w); });
+      const items = words.map((x) => ({ label: x.w, correct: x.role === 'V',
+        why: x.role === 'V' ? '' : x.role === 'S' ? q(x.w) + ' fait partie du sujet (QUI fait l\'action). Ce n\'est pas le verbe.' : q(x.w) + ' n\'est pas l\'action. Le verbe, c\'est le mot qui change si on dit « je » ou « nous ».' }));
+      const text = a.text + ' ' + b.text;
+      return { skill: 'verbe', tier, mech: 'select', skin: 'torch', layout: 'sentence', items, sentence: text,
+        prompt: 'Deux phrases, deux verbes ! Allume les torches des VERBES : « ' + text + ' »',
+        say: 'Il y a <b>deux phrases</b>, donc <b>deux verbes</b>. Allume seulement leurs torches !',
+        hint: 'Que fait le sujet ? Le verbe est le mot qui change si on remplace le sujet par « nous » : il chante → nous chantons.' };
+    }
+    const s = svSentence({ easy: tier === 1, front: tier >= 2, neg: tier >= 3, tenses: tier >= 3 });
+    let groups = s.groups;
+    if (groups.length > 4) groups = groups.filter((g) => g.role !== 'F');
+    const items = shuffle(groups.map((g) => ({ label: g.t, correct: g.role === 'V', why: roleWhy(g, s, 'V') })));
+    return { skill: 'verbe', tier, mech: 'choose', items, sentence: s.text,
+      prompt: 'Passe par la porte du VERBE : « ' + s.text + ' »',
+      say: s.neg ? 'Phrase piège : il y a <b>ne … pas</b> ! Le verbe se cache entre les deux. Trouve sa porte !' : 'Le <b>verbe</b>, c\'est l\'action : ce que fait le sujet. Trouve sa porte !',
+      hint: 'Que fait « ' + s.subj + ' » ? Le mot qui répond, c\'est le verbe.' };
+  }
+
+  function infinitifPuzzle(tier) {
+    if (tier === 2 && Math.random() < 0.55) {
+      const vs = sample(CONJ.filter((c) => c[0] !== 'grandir'), 3);
+      const items = vs.flatMap((v) => sample([0, 1, 2, 3, 4, 5], 2).map((p) => ({ label: withPron(p, v[1 + p]), cat: v[0],
+        why: q(withPron(p, v[1 + p])) + ' vient du verbe ' + q(v[0]) + ' : il faut ' + v[0] + '.' })));
+      return { skill: 'infinitif', tier, mech: 'sort', items: shuffle(items),
+        bins: vs.map((v) => ({ cat: v[0], label: v[0], icon: 'wand' })),
+        prompt: 'Porte chaque verbe conjugué sur l\'autel de son infinitif.',
+        say: 'Chaque orbe porte un verbe conjugué. Rends-le à son <b>infinitif</b>, son nom de famille !',
+        hint: 'Dis « il faut … » : nous allons → il faut aller.' };
+    }
+    let v, p, shown, sentence = null;
+    if (tier >= 3 && Math.random() < 0.6) {
+      const s = svSentence({ tenses: true, front: true });
+      v = CONJ.find((c) => c[0] === s.inf); shown = s.form; sentence = s.text;
+    } else {
+      v = pick(tier === 1 ? CONJ.filter((c) => EASY_CONJ.includes(c[0])) : CONJ);
+      p = rnd(6); shown = v[1 + p];
+    }
+    const label = sentence ? q(shown) + ' dans « ' + sentence + ' »' : q(withPron(p, shown));
+    const opts = [{ label: v[0], correct: true, why: '' },
+      { label: shown, correct: false, why: q(shown) + ' est le verbe conjugué. Son infinitif, c\'est son nom de base : il faut ' + v[0] + '.' },
+      { label: v[10], correct: false, why: q(v[10]) + ' n\'existe pas ! On dit « il faut ' + v[0] + ' ».' }];
+    if (tier >= 3) { const o = pick(CONJ.filter((c) => c[0] !== v[0])); opts.push({ label: o[0], correct: false, why: q(o[0]) + ' est un autre verbe. Ici, il faut ' + v[0] + '.' }); }
+    return { skill: 'infinitif', tier, mech: 'choose', items: shuffle(opts), sentence,
+      prompt: 'Quel est l\'infinitif de ' + label + ' ? Passe par la bonne porte !',
+      say: 'L\'<b>infinitif</b>, c\'est le nom du verbe, celui du dictionnaire. Astuce : dis <b>« il faut … »</b> !',
+      hint: 'Complète : « il faut … ». L\'infinitif finit souvent par -er, -ir, -re ou -oir.' };
+  }
+
   function makePuzzle(skill, tier) {
     switch (skill) {
       case 'nom_def': return vfPuzzle('nom_def', VF_NOM, tier);
@@ -408,11 +557,26 @@
       case 'temps_mots': return tempsMotsPuzzle(tier);
       case 'temps_phrase': return tempsPhrasePuzzle(tier);
       case 'temps_verbe': return tempsVerbePuzzle(tier);
+      case 'sujet': return sujetPuzzle(tier);
+      case 'verbe': return verbePuzzle(tier);
+      case 'infinitif': return infinitifPuzzle(tier);
     }
   }
 
   /* ---------- Questions du duel ---------- */
   function duelQuestion(kind, level) {
+    if (kind === 'sujet' || kind === 'verbe') {
+      const s = svSentence({ front: level >= 2, neg: level >= 3 && kind === 'verbe', tenses: level >= 3 });
+      let gs = s.groups; if (gs.length > 4) gs = gs.filter((g) => g.role !== 'F');
+      const target = kind === 'sujet' ? 'S' : 'V';
+      const ans = gs.find((g) => g.role === target).t;
+      return { kind, text: s.text, sub: kind === 'sujet' ? 'Quel est le SUJET ?' : 'Quel est le VERBE ?', choices: shuffle(gs.map((g) => g.t)), answer: ans,
+        why: kind === 'sujet' ? 'Qui est-ce qui ' + s.ilForm + ' ? ' + cap(ans) + ' : c\'est le sujet.' : q(ans) + ' est l\'action : c\'est le verbe.' };
+    }
+    if (kind === 'infinitif') {
+      const v = pick(CONJ), p = rnd(6), f = v[1 + p];
+      return { kind, text: withPron(p, f), sub: 'Quel est son INFINITIF ?', choices: shuffle([v[0], f, v[10]]), answer: v[0], why: 'Il faut ' + v[0] + ' : l\'infinitif est « ' + v[0] + ' ».' };
+    }
     if (kind === 'nom') {
       const r = Math.random();
       if (r < 0.45) {
