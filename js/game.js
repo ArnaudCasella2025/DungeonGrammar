@@ -136,7 +136,7 @@
   /* ================= Salle ================= */
   let R = null; // salle courante
   let busy = false; // transition en cours
-  let T = 48;
+  let T = 48, TY = 48;
   const room = $('#room');
 
   function layoutXs(k) { return ({ 1: [6], 2: [4, 8], 3: [3, 6, 9], 4: [2, 5, 8, 11], 5: [2, 4, 6, 8, 10], 6: [1, 3, 5, 7, 9, 11] })[k]; }
@@ -215,7 +215,7 @@
     if (!e.el) { e.el = document.createElement('div'); room.appendChild(e.el); e.el.dataset.id = e.id; }
     e.el.className = 'ent k-' + e.kind + (e.glow ? ' glow' : '') + (e.y === 0 ? ' inwall' : '');
     e.el.style.left = 'calc(var(--t) * ' + e.x + ')';
-    e.el.style.top = 'calc(var(--t) * ' + e.y + ')';
+    e.el.style.top = 'calc(var(--ty) * ' + e.y + ')';
     e.el.style.display = e.gone ? 'none' : '';
     e.el.innerHTML = entSVG(e) + entLabel(e);
   }
@@ -248,8 +248,8 @@
     if (!pl) return;
     if (full || pl.dataset.hat !== String(SV.hat)) { pl.innerHTML = '<div class="body">' + ART.hero(SV.avatar, SV.hat) + '</div><div class="carry"></div>'; pl.dataset.hat = String(SV.hat); }
     if (full || pet.dataset.acc !== String(SV.acc)) { pet.innerHTML = '<div class="body">' + ART.plume(SV.acc) + '</div>'; pet.dataset.acc = String(SV.acc); }
-    pl.style.left = 'calc(var(--t) * ' + R.px + ')'; pl.style.top = 'calc(var(--t) * ' + R.py + ')';
-    pet.style.left = 'calc(var(--t) * ' + R.petx + ')'; pet.style.top = 'calc(var(--t) * ' + R.pety + ')';
+    pl.style.left = 'calc(var(--t) * ' + R.px + ')'; pl.style.top = 'calc(var(--ty) * ' + R.py + ')';
+    pet.style.left = 'calc(var(--t) * ' + R.petx + ')'; pet.style.top = 'calc(var(--ty) * ' + R.pety + ')';
     pl.classList.toggle('left', R.facing < 0);
     const c = $('.carry', pl);
     c.innerHTML = R.carry ? ART.orb(R.carry.idx) + `<div class="lab">${esc(R.carry.item.label)}</div>` : '';
@@ -257,14 +257,18 @@
   }
   function resize() {
     const st = $('#stage'); if (!st || screen !== 'game') return;
-    T = Math.max(20, Math.floor(Math.min((st.clientWidth - 12) / W, (st.clientHeight - 12) / H)));
-    room.style.setProperty('--t', T + 'px');
-    room.style.width = T * W + 'px'; room.style.height = T * H + 'px';
+    const aw = st.clientWidth - 12, ah = st.clientHeight - 12;
+    T = Math.max(20, Math.floor(Math.min(aw / W, ah / H)));
+    // en portrait, il reste de la hauteur : on étire les rangées pour que les étiquettes respirent
+    TY = Math.max(T, Math.min(Math.floor(ah / H), Math.floor(T * 1.7)));
+    room.style.setProperty('--t', T + 'px'); room.style.setProperty('--ty', TY + 'px');
+    room.style.width = T * W + 'px'; room.style.height = TY * H + 'px';
   }
   window.addEventListener('resize', () => { resize(); if (window.BOSS) window.BOSS.resize && window.BOSS.resize(); });
 
   function nearInfo() {
     const near = $('#near'); if (!R) return;
+    if (R.solved && R.ents.some((x) => x.kind === 'exit')) { near.innerHTML = '<button class="gobtn" data-go="exit">Sortir de la salle →</button>'; return; }
     const n = [[0, -1], [1, 0], [-1, 0], [0, 1]].map(([dx, dy]) => entAt(R.px + dx, R.py + dy)).find((e) => e && (e.item || e.bin));
     if (n && n.item && n.kind !== 'deco') near.innerHTML = '<span>' + (n.kind === 'altar' ? '' : '') + esc(n.kind === 'statue' && n.done && n.item.fixed ? n.item.fixed : n.item.label) + '</span>';
     else if (n && n.bin) near.innerHTML = '<span>Autel : ' + esc(n.bin.label) + '</span>';
@@ -280,7 +284,7 @@
       s.className = 'pt' + (glyph ? ' glyph' : '');
       if (glyph) s.textContent = glyph;
       const a = Math.random() * Math.PI * 2, d = 0.6 + Math.random() * 1.1;
-      s.style.left = 'calc(var(--t) * ' + (x + 0.5) + ')'; s.style.top = 'calc(var(--t) * ' + (y + 0.4) + ')';
+      s.style.left = 'calc(var(--t) * ' + (x + 0.5) + ')'; s.style.top = 'calc(var(--ty) * ' + (y + 0.4) + ')';
       s.style.setProperty('--dx', 'calc(var(--t) * ' + (Math.cos(a) * d).toFixed(2) + ')');
       s.style.setProperty('--dy', 'calc(var(--t) * ' + (Math.sin(a) * d - 0.4).toFixed(2) + ')');
       s.style.background = glyph ? 'none' : colors[i % colors.length];
@@ -292,7 +296,7 @@
   function floatText(x, y, txt, cls = '') {
     const fx = $('#fx'); if (!fx) return;
     const s = document.createElement('span'); s.className = 'ftxt ' + cls; s.innerHTML = txt;
-    s.style.left = 'calc(var(--t) * ' + (x + 0.5) + ')'; s.style.top = 'calc(var(--t) * ' + y + ')';
+    s.style.left = 'calc(var(--t) * ' + (x + 0.5) + ')'; s.style.top = 'calc(var(--ty) * ' + y + ')';
     fx.appendChild(s); setTimeout(() => s.remove(), 1200);
   }
   function shake(el) { if (!el) return; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); }
@@ -349,7 +353,14 @@
     if (!R || busy || dlg) return;
     AUDIO.unlock();
     const r = room.getBoundingClientRect();
-    const tx = Math.floor((ev.clientX - r.left) / T), ty = Math.floor((ev.clientY - r.top) / T);
+    let tx = Math.floor((ev.clientX - r.left) / T), ty = Math.floor((ev.clientY - r.top) / TY);
+    // tap près du mur du haut : on vise la porte la plus proche (les doigts sont gros, les cases petites)
+    if (ty <= 0 || (R.solved && ty === 1)) {
+      const doors = R.ents.filter((e) => e.y === 0 && (e.kind === 'exit' ? R.solved || ty <= 0 : e.kind === 'door' && ty <= 0));
+      let best = null, bd = 9;
+      doors.forEach((e) => { const d = Math.abs(e.x - tx); if (d < bd) { bd = d; best = e; } });
+      if (best && bd <= (best.kind === 'exit' && R.solved ? 3 : 1)) { tx = best.x; ty = 0; }
+    }
     if (tx === R.px && ty === R.py) return;
     walk(pathTo(tx, ty));
   });
@@ -492,8 +503,23 @@
     if (viaDoor) {
       bubble(CONTENT.util.pick(lines), null, 2500);
       busy = true; setTimeout(() => { busy = false; leaveRoom(); }, 1500);
-    } else bubble(CONTENT.util.pick(lines) + ' La porte est ouverte !', null, 3500);
+    } else { bubble(CONTENT.util.pick(lines) + ' La porte est ouverte !<button class="gobtn" data-go="exit">Sortir de la salle →</button>', null, 6000); nearInfo(); }
   }
+  // sortie garantie : marche jusqu'à la porte, ou sort directement si le chemin est introuvable
+  function goExit() {
+    if (!R || !R.solved || busy || dlg || screen !== 'game') return;
+    const ex = R.ents.find((x) => x.kind === 'exit'); if (!ex) return;
+    const steps = pathTo(ex.x, ex.y);
+    if (!steps) { AUDIO.S.door(); leaveRoom(); return; }
+    walk(steps);
+    // filet de sécurité : si on n'est pas sorti après la marche, on sort quand même
+    const r0 = R;
+    setTimeout(() => { if (R === r0 && R.solved && !busy && screen === 'game') { AUDIO.S.door(); leaveRoom(); } }, 150 * steps.length + 400);
+  }
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('[data-go="exit"]'); if (!b) return;
+    ev.stopPropagation(); hideBubble(); goExit();
+  }, true);
   function gainXp(n) {
     SV.xp += n;
     while (SV.xp >= xpNeed(SV.level)) {

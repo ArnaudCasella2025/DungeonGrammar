@@ -223,7 +223,7 @@
   };
   const uri = (s) => 'url("data:image/svg+xml;utf8,' + encodeURIComponent(s) + '")';
   function floorPattern(th) {
-    return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="${th.grout}"/>
+    return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none"><rect width="100" height="100" fill="${th.grout}"/>
       <rect x="3" y="3" width="44" height="44" rx="9" fill="${th.floorA}"/><rect x="53" y="3" width="44" height="44" rx="9" fill="${th.floorB}"/>
       <rect x="3" y="53" width="44" height="44" rx="9" fill="${th.floorB}"/><rect x="53" y="53" width="44" height="44" rx="9" fill="${th.floorA}"/>
       <circle cx="14" cy="14" r="2.4" fill="#fff" opacity=".25"/><circle cx="72" cy="80" r="2" fill="#fff" opacity=".2"/></svg>`);
