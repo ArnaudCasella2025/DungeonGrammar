@@ -20,18 +20,60 @@
       mistakes: [], seen: [], cards: [], hist: [], remed: null, floor: 1, roomInFloor: 0, totalRooms: 0, stars: 0,
       streak: 0, bestStreak: 0, owned: [], hat: null, acc: null, bossWon: false, arenaBest: 0, time: 0, sfx: true, voice: true, introDone: {} };
   }
-  let SV = fresh();
-  try { const raw = localStorage.getItem(KEY); if (raw) SV = Object.assign(fresh(), JSON.parse(raw)); } catch (e) {}
-  if ((SV.v || 1) < 2) { // ajout de la Forge des Verbes (étage 3) : l'ancien étage 3 devient le 4
-    if (SV.floor >= 3) {
-      if (SV.bossWon) SV.floor = 5;
-      else { SV.floor = 3; SV.roomInFloor = 0; SV.remed = null; } // passer d'abord par la nouvelle Forge des Verbes
-      if (SV.introDone) { if (SV.introDone.f3) SV.introDone.f4 = true; delete SV.introDone.f3; }
+  function normalize(o) {
+    const sv = Object.assign(fresh(), o || {});
+    if ((sv.v || 1) < 2) { // ajout de la Forge des Verbes (étage 3) : l'ancien étage 3 devient le 4
+      if (sv.floor >= 3) {
+        if (sv.bossWon) sv.floor = 5;
+        else { sv.floor = 3; sv.roomInFloor = 0; sv.remed = null; } // passer d'abord par la nouvelle Forge des Verbes
+        if (sv.introDone) { if (sv.introDone.f3) sv.introDone.f4 = true; delete sv.introDone.f3; }
+      }
+      sv.v = 2;
     }
-    SV.v = 2;
+    if (!sv.mastery || typeof sv.mastery !== 'object') sv.mastery = {};
+    if (!sv.stats || typeof sv.stats !== 'object') sv.stats = {};
+    ['mistakes', 'seen', 'cards', 'hist', 'owned'].forEach((k) => { if (!Array.isArray(sv[k])) sv[k] = []; });
+    if (!sv.introDone || typeof sv.introDone !== 'object') sv.introDone = {};
+    sv.floor = clamp(Math.floor(+sv.floor) || 1, 1, 5); sv.roomInFloor = Math.max(0, Math.floor(+sv.roomInFloor) || 0);
+    ALL_SKILLS.forEach((s) => { if (typeof sv.mastery[s] !== 'number') sv.mastery[s] = 0.25; if (!sv.stats[s]) sv.stats[s] = { ok: 0, ko: 0, rooms: 0 }; });
+    return sv;
   }
-  ALL_SKILLS.forEach((s) => { if (SV.mastery[s] == null) SV.mastery[s] = 0.25; if (!SV.stats[s]) SV.stats[s] = { ok: 0, ko: 0, rooms: 0 }; });
-  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} };
+  let SV = fresh();
+  try { const raw = localStorage.getItem(KEY); if (raw) SV = normalize(JSON.parse(raw)); } catch (e) {}
+  // Sauvegarde dans le nuage (stockage Claude, privé et lié au compte) : survit aux mises à jour et au cache du navigateur
+  const CLOUD = { db: null, path: null, last: '', lastT: 0, timer: 0, busy: false };
+  const score = (sv) => (sv && sv.started ? 1e8 : 0) + (sv && sv.bossWon ? 1e7 : 0) + ((sv && sv.floor) || 0) * 1e5 + ((sv && sv.totalRooms) || 0) * 10 + ((sv && sv.roomInFloor) || 0);
+  function cloudPush(force) {
+    if (!CLOUD.db) return;
+    clearTimeout(CLOUD.timer);
+    CLOUD.timer = setTimeout(async () => {
+      const body = JSON.stringify(Object.assign({}, SV, { time: 0 }));
+      if (!force && body === CLOUD.last && Date.now() - CLOUD.lastT < 60000) return;
+      if (CLOUD.busy) { cloudPush(force); return; }
+      CLOUD.busy = true;
+      try { await CLOUD.db.doc(CLOUD.path).set({ sv: JSON.stringify(SV), t: Date.now() }); CLOUD.last = body; CLOUD.lastT = Date.now(); } catch (e) {}
+      CLOUD.busy = false;
+    }, force ? 50 : 2500);
+  }
+  async function cloudInit() {
+    try {
+      if (!window.claude || typeof window.claude.use !== 'function') return;
+      const [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]);
+      if (!db || !user) return;
+      const id = await user.id(); if (!id) return;
+      CLOUD.path = 'data/users/' + id + '/grimoria';
+      const snap = await db.doc(CLOUD.path).get();
+      CLOUD.db = db;
+      let remote = null;
+      if (snap && snap.exists) { try { remote = normalize(JSON.parse(snap.data().sv)); } catch (e) {} }
+      if (remote && score(remote) > score(SV)) {
+        SV = remote; try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {}
+        AUDIO.sfx = SV.sfx; AUDIO.voice = SV.voice;
+        if (screen === 'title') titleScreen();
+      } else if (SV.started && !(snap && snap.metadata && snap.metadata.fromCache)) cloudPush(true);
+    } catch (e) {}
+  }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(SV)); } catch (e) {} cloudPush(false); };
   AUDIO.sfx = SV.sfx; AUDIO.voice = SV.voice;
   const G = (f, m) => (SV.gender === 'f' ? f : m);
 
@@ -701,7 +743,21 @@
       <h3>Maîtrise par notion</h3><div class="prows">${rows}</div>
       <p class="note">Vert : acquis · orange : en cours · rose : à revoir. Les notions faibles reviennent plus souvent en jeu.</p>
       <h3>Dernières erreurs (avec l'explication donnée)</h3><ul class="mist">${mist}</ul>
+      <h3>Reprendre à un étage</h3><p class="note">Si la progression a été perdue (autre appareil, cache effacé…), choisis l'étage où reprendre.</p>
+      <div class="trow">${[1, 2, 3, 4].map((f) => `<button class="small" data-floor="${f}">Étage ${f}</button>`).join('')}<button class="small" data-floor="5">Zarbor</button></div>
       <div class="danger"><button class="small" id="pReset">Effacer la sauvegarde</button><span id="pConfirm"></span></div>`, 'wide');
+    $$('[data-floor]').forEach((b) => b.onclick = () => {
+      const f = +b.dataset.floor;
+      SV.floor = f; SV.roomInFloor = 0; SV.remed = null; SV.hist = [];
+      // les étages déjà passés : intro vue, notions vues et considérées comme en bonne voie
+      for (let i = 1; i < Math.min(f, 5); i++) {
+        SV.introDone['f' + i] = true;
+        FLOORS[i].skills.forEach((sk) => { if (!SV.seen.includes(sk)) SV.seen.push(sk); if (!SV.cards.includes(sk)) SV.cards.push(sk); if (SV.mastery[sk] < 0.6) SV.mastery[sk] = 0.6; });
+      }
+      save(); closeModal();
+      if (!SV.started) createScreen(); // sauvegarde vide : on recrée le personnage, puis direction l'étage choisi
+      else continueGame();
+    });
     $('#pReset').onclick = () => {
       $('#pConfirm').innerHTML = ' Sûr ? <button class="small" id="pYes">Oui, tout effacer</button>';
       $('#pYes').onclick = () => { try { localStorage.removeItem(KEY); } catch (e) {} SV = fresh(); save(); closeModal(); titleScreen(); };
@@ -750,8 +806,16 @@
     $('#nNo').onclick = closeModal;
   }
   function continueGame() {
-    if (SV.floor > LAST) return bossGate();
-    nextRoom();
+    try {
+      if (SV.floor > LAST) return bossGate();
+      busy = false; dlg = null; $('#dialog').hidden = true; R = null;
+      nextRoom();
+    } catch (e) {
+      // ne jamais rester bloqué sur l'écran titre : on répare la position et on réessaie
+      try { SV.remed = null; SV.roomInFloor = Math.min(SV.roomInFloor, 3); SV.hist = []; save(); nextRoom(); return; } catch (e2) {}
+      modal(`<h2>Oups !</h2><p>Plume n'arrive pas à rouvrir la salle. Va dans <b>Espace parent → Reprendre à un étage</b>.</p><p class="note">${esc(String((e && e.message) || e))}</p><button class="big primary" id="oOk">D'accord</button>`);
+      $('#oOk').onclick = closeModal;
+    }
   }
   function createScreen() {
     show('create');
@@ -842,4 +906,5 @@
   };
   if (DEBUG) window.__dbg = { room: () => R, T: () => T, setSV: (f) => { f(SV); save(); } };
   titleScreen();
+  cloudInit();
 })();
