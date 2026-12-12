@@ -159,7 +159,7 @@ Un joueur sans faute valide une notion en 2 salles (0,25 → 0,45 → 0,70) : en
 
 **Garde-fous.** Plafond de salles par étage pour éviter l'enlisement ; au-delà, Plume encourage et ouvre la voie. Toutes les erreurs sont journalisées pour l'espace parent et la revue d'après-duel.
 
-**Duel adaptatif.** Le temps de réponse diminue de 10 % après une réponse rapide (< 45 % du temps) et augmente de 15 % après une erreur (plancher 3,5 s).
+**Duel adaptatif.** Temps de base par question : 16 s (noms), 18 s (temps), 20 s (sujets et verbes), 18 s (grand mélange), plus 0,08 s par caractère au-delà de 30 pour laisser le temps de lire. Le temps diminue de 5 % après une réponse très rapide (< 35 % du temps), sans descendre sous 75 % du temps de base, et augmente de 20 % après une erreur (jusqu'à +6 s). L'arène reste un défi de vitesse pur.
 
 ---
 

@@ -12,10 +12,10 @@
   };
   const ALLK = ['nom', 'temps', 'sujet', 'verbe', 'infinitif'];
   const PHASES = [
-    { kinds: ['nom'], title: 'Phase 1 · Les noms', powers: ['propre', 'commun'], hits: 5, time: 9, level: 2 },
-    { kinds: ['temps'], title: 'Phase 2 · Les temps', powers: ['passe', 'present', 'futur'], hits: 5, time: 10, level: 2 },
-    { kinds: ['sujet', 'verbe', 'infinitif'], title: 'Phase 3 · Sujets et verbes', powers: [], hits: 5, time: 11, level: 2 },
-    { kinds: ALLK, title: 'Phase 4 · Le Grand Mélange', powers: Object.keys(POWERS), hits: 6, time: 10, level: 3 },
+    { kinds: ['nom'], title: 'Phase 1 · Les noms', powers: ['propre', 'commun'], hits: 5, time: 16, level: 2 },
+    { kinds: ['temps'], title: 'Phase 2 · Les temps', powers: ['passe', 'present', 'futur'], hits: 5, time: 18, level: 2 },
+    { kinds: ['sujet', 'verbe', 'infinitif'], title: 'Phase 3 · Sujets et verbes', powers: [], hits: 5, time: 20, level: 2 },
+    { kinds: ALLK, title: 'Phase 4 · Le Grand Mélange', powers: Object.keys(POWERS), hits: 6, time: 18, level: 3 },
   ];
   const SKILL_OF = { nom: 'nom_type', temps: 'temps_phrase', sujet: 'sujet', verbe: 'verbe', infinitif: 'infinitif' };
   const WORD_COL = '#b48cff';
@@ -102,14 +102,16 @@
     drawButtons(B.q);
     el('bZar').classList.add('cast'); setTimeout(() => el('bZar') && el('bZar').classList.remove('cast'), 500);
     AUDIO.S.zarbor();
-    B.left = B.tmax; B.open = true; B.t0 = performance.now();
+    // temps de lecture : bonus pour les phrases longues (hors arène)
+    B.qmax = B.tmax + (B.mode === 'arena' ? 0 : Math.max(0, (B.q.text.length - 30) * 0.08));
+    B.left = B.qmax; B.open = true; B.t0 = performance.now();
     let lastSec = Math.ceil(B.left);
     clearInterval(tmr);
     tmr = setInterval(() => {
       if (!B || !B.open) return;
-      if (G.isDialog() || !$('#modal').hidden) { B.t0 = performance.now() - (B.tmax - B.left) * 1000; return; }
-      B.left = B.tmax - (performance.now() - B.t0) / 1000;
-      const f = Math.max(0, B.left / B.tmax);
+      if (G.isDialog() || !$('#modal').hidden) { B.t0 = performance.now() - (B.qmax - B.left) * 1000; return; }
+      B.left = B.qmax - (performance.now() - B.t0) / 1000;
+      const f = Math.max(0, B.left / B.qmax);
       el('bTime').style.width = f * 100 + '%';
       el('bTime').style.background = f > 0.5 ? '#7fe0c3' : f > 0.25 ? '#ffd166' : '#ff6f91';
       const s = Math.ceil(B.left);
@@ -150,7 +152,7 @@
         setTimeout(() => { if (B && el('bZar')) { el('bZar').innerHTML = ART.zarbor(); el('bZar').classList.remove('hit'); } }, 450);
         if (B.mode === 'arena') { B.tmax = Math.max(2.8, B.tmax * 0.96); hud(); setTimeout(next, 650); return; }
         // adaptatif : plus rapide si réponse vive
-        if (used < B.tmax * 0.45) B.tmax = Math.max(3.5, B.tmax * 0.9);
+        if (used < B.tmax * 0.35) B.tmax = Math.max(ph.time * 0.75, B.tmax * 0.95);
         B.dealt++; B.phaseHits++; hud();
         if (B.phaseHits >= ph.hits) return setTimeout(phaseEnd, 600);
         setTimeout(next, 650);
@@ -163,7 +165,7 @@
       fly(el('bZar'), el('bHero'), '<i class="zorb"></i>', 'zp', () => {
         if (!B) return;
         AUDIO.S.hurt(); el('bHero').classList.add('hit'); setTimeout(() => el('bHero') && el('bHero').classList.remove('hit'), 450);
-        if (B.mode !== 'arena') B.tmax = Math.min(PHASES[B.phase].time + 2, B.tmax * 1.15);
+        if (B.mode !== 'arena') B.tmax = Math.min(PHASES[B.phase].time + 6, B.tmax * 1.2);
         hud();
         if (B.hearts <= 0) return setTimeout(defeat, 900);
         setTimeout(next, 2600);
