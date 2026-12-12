@@ -173,7 +173,7 @@
     }
     // décor au sol (coins libres)
     [[1, 1], [11, 1], [1, 7], [11, 7]].forEach(([x, y], i) => {
-      if (!entAt(x, y) && Math.random() < 0.7) add({ kind: 'deco', x, y, deco: ['mushroom', 'crystal', 'barrel', 'plant'][(i + SV.totalRooms) % 4] });
+      if (!entAt(x, y) && !(y === 1 && entAt(x, 0)) && Math.random() < 0.7) add({ kind: 'deco', x, y, deco: ['mushroom', 'crystal', 'barrel', 'plant'][(i + SV.totalRooms) % 4] });
     });
   }
   const entAt = (x, y) => R.ents.find((e) => e.x === x && e.y === y && !e.gone);
